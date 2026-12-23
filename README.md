@@ -50,3 +50,6 @@ python src/report.py                      # ranked CSV in data/report.csv
 - A low score does not prove an indicator is safe.
 - Free API limits make bulk lookups slow.
 - Indicators are sent to third-party services, so don't submit sensitive data.
+
+## Documentation
+See [detailed documentation](docs/DOCUMENTATION.md).
