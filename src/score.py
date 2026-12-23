@@ -1,4 +1,12 @@
 import json
+from datetime import date
+
+
+def freshness(seen):
+    if not seen:
+        return 1.0
+    days = (date.today() - date.fromisoformat(seen[:10])).days
+    return 1.0 if days <= 30 else 0.7 if days <= 90 else 0.4
 
 
 def score(result):
@@ -21,13 +29,13 @@ def score(result):
 
     if "abuseipdb" in sources:
         abuse = sources["abuseipdb"]["abuse_score"]
-        add(abuse * 0.25, 25, f"AbuseIPDB: abuse confidence {abuse}%")
+        add(abuse * 0.25 * freshness(sources["abuseipdb"]["last_reported"]), 25, f"AbuseIPDB: abuse confidence {abuse}%")
 
     if "threatfox" in sources:
         data = sources["threatfox"]
         if data["match"]:
             tf_confidence = data.get("confidence") or 0
-            add(tf_confidence * 0.25, 25, f"ThreatFox: linked to {data['malware']}")
+            add(tf_confidence * 0.25 * freshness(data["last_seen"] or data["first_seen"]), 25, f"ThreatFox: linked to {data['malware']}")
         else:
             reasons.append("ThreatFox: no match (not counted)")
 
