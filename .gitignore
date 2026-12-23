@@ -6,3 +6,4 @@ __pycache__/
 data/results.json
 data/report.csv
 data/cache.json*
+data/malicious.txt
