@@ -1,6 +1,8 @@
 import ipaddress
 import json
+import sys
 
+from cache import cached_lookup
 from detector import detect_type
 from sources import abuseipdb, otx, threatfox, virustotal
 
@@ -19,12 +21,12 @@ def enrich(indicator):
         return {**result, "skipped": "non-public IP"}
 
     for name, source in SOURCES.items():
-        result["sources"][name] = source.lookup(indicator, kind)
+        result["sources"][name] = cached_lookup(name, source, indicator, kind)
     return result
 
 
 if __name__ == "__main__":
-    with open("data/indicators.txt") as file:
+    with open(sys.argv[1] if len(sys.argv) > 1 else "data/indicators.txt") as file:
         indicators = [line.strip() for line in file if line.strip()]
 
     results = []
