@@ -53,3 +53,13 @@ python src/report.py                      # ranked CSV in data/report.csv
 
 ## Documentation
 See [detailed documentation](docs/DOCUMENTATION.md).
+
+## Tests
+~~~bash
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+## Web dashboard
+~~~bash
+streamlit run src/app.py --server.address localhost
+~~~
