@@ -29,14 +29,15 @@ def score(result):
             tf_confidence = data.get("confidence") or 0
             add(tf_confidence * 0.25, 25, f"ThreatFox: linked to {data['malware']}")
         else:
-            add(0, 25, "ThreatFox: no match")
+            reasons.append("ThreatFox: no match (not counted)")
 
     if "otx" in sources:
         data = sources["otx"]
         count = data["pulse_count"]
-        earned = 0 if data["allowlisted"] else min(count / 5, 1) * 10
-        note = " (allowlisted, ignored)" if data["allowlisted"] else ""
-        add(earned, 10, f"OTX: {count} pulses{note}")
+        if data["allowlisted"]:
+            reasons.append(f"OTX: {count} pulses (allowlisted, not counted)")
+        else:
+            add(min(count / 5, 1) * 10, 10, f"OTX: {count} pulses")
 
     if not possible:
         return {"score": None, "priority": "Unknown", "confidence": "Low",
@@ -45,8 +46,9 @@ def score(result):
     total = round(points / possible * 100)
 
     # Strong evidence from one source must not be diluted by the others
-    if malicious >= 15 or tf_confidence >= 75:
-        total = max(total, 70)
+    strong = malicious >= 15 or tf_confidence >= 75
+    if strong and total < 70:
+        total = 70
         reasons.append("Strong evidence: score raised to at least 70")
 
     # Known safe services, unless detections say otherwise
@@ -55,7 +57,8 @@ def score(result):
         total = min(total, 10)
         reasons.append("Allowlisted service: score capped at 10")
 
-    level = 2 if len(sources) >= 3 else 1 if len(sources) == 2 else 0
+    capped = allowlisted and malicious < 5 and tf_confidence < 75
+    level = 2 if capped or len(flags) >= 3 else 1 if len(flags) == 2 or strong else 0
     if any(flags) and not all(flags):
         level = max(level - 1, 0)
         reasons.append("Sources disagree: confidence lowered")
