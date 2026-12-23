@@ -92,7 +92,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 The evidence age test first failed because the age rule was missing from the code. It was then added.
 
-Manual checks covered 8.8.8.8, 1.1.1.1, example.com and the EICAR hash. Scoring of live malicious indicators has not yet been validated.
+Manual checks covered 8.8.8.8, 1.1.1.1, example.com and the EICAR hash. A small live test used 3 recent ThreatFox samples (IP, domain, SHA-256) and all ranked High. The IP and domain had no VirusTotal or OTX evidence and relied on ThreatFox. ThreatFox search returned no result for the hash, which ranked High from other evidence. This sample is too small and biased to measure accuracy.
 
 ## 8. Lessons learned
 
